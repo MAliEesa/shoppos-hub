@@ -256,7 +256,7 @@ function changeQty(i, delta) {
             const total = sales.reduce((a, s) => a + (parseFloat(s.total) || 0), 0);
             const byMethod = { cash: 0, card: 0, easypaisa: 0, jazzcash: 0, bank: 0 };
             sales.forEach(s => { byMethod[tcSlotOf(s.payMethod)] += parseFloat(s.total) || 0; });
-            const methodChips = TC_SLOTS.map(m => `<span style="opacity:${byMethod[m.key] ? 1 : .35};white-space:nowrap">${m.icon} ${m.label} Rs. ${byMethod[m.key].toFixed(0)}</span>`).join(' · ');
+            const methodChips = [{ icon: '🧾', label: 'Total (' + sales.length + ')', amt: total, key: 'total' }, ...TC_SLOTS.map(m => ({ icon: m.icon, label: m.label, amt: byMethod[m.key], key: m.key }))].map(m => `<div style="border:1px solid var(--border2);border-radius:8px;padding:5px 14px;text-align:center;white-space:nowrap;opacity:${(m.amt || m.key === 'total') ? 1 : .35}"><div style="font-size:.68rem;color:var(--text3)">${m.icon} ${m.label}</div><div style="font-family:var(--mono);font-weight:700;font-size:.95rem;color:var(--accent2)">Rs. ${m.amt.toFixed(0)}</div></div>`).join('');
             const rows = sales.map(s => {
               const t = new Date(s.time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
               const names = (s.items || []).map(i => i.name + ' x' + i.qty).join(', ');
@@ -278,12 +278,10 @@ function changeQty(i, delta) {
             overlay.id = 'rec-overlay';
             overlay.style.cssText = 'position:fixed;inset:0;background:#000a;z-index:9999;display:flex;align-items:flex-end;justify-content:center';
             overlay.innerHTML = `
-              <div id="rec-panel" style="background:var(--bg2);border:1px solid var(--border2);border-radius:14px 14px 0 0;width:100%;max-width:700px;max-height:85vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -12px 40px #0008">
-                <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border2)">
-                  <div>
-                    <div style="font-family:var(--mono);font-size:1rem;color:var(--accent2)">📋 Today's Sales</div>
-                    <div style="font-size:.78rem;color:var(--text3);margin-top:2px">${sales.length} sale${sales.length === 1 ? '' : 's'} · Rs. ${total.toFixed(0)} · ${methodChips}</div>
-                  </div>
+              <div id="rec-panel" style="background:var(--bg2);border:1px solid var(--border2);border-radius:14px 14px 0 0;width:100%;max-width:1100px;max-height:85vh;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .25s ease;box-shadow:0 -12px 40px #0008">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--border2)">
+                  <div style="font-family:var(--mono);font-size:1rem;color:var(--accent2);white-space:nowrap">📋 Today's Sales</div>
+                  <div style="display:flex;flex:1;gap:8px;justify-content:center;flex-wrap:wrap">${methodChips}</div>
                   <button class="btn btn-ghost" id="rec-close">✕ Close</button>
                 </div>
                 <div style="overflow-y:auto;padding:4px 20px 20px">
