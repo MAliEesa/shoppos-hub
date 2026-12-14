@@ -16,7 +16,7 @@
             document.getElementById('tab-' + name).classList.add('active');
             btn.classList.add('active');
             if (name === 'inventory') renderInventory();
-            if (name === 'products') { renderProductList(); populateCategoryDropdown(); }
+            if (name === 'products') { renderProductList(); populateCategoryDropdown(); if (!editingProductRef) setTimeout(() => document.getElementById('f-ref').focus(), 50); }
             if (name === 'categories') renderAdmCategories();
             if (name === 'dashboard') updateDashboard();
             if (name === 'dashboard') updateDashboard();

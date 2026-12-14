@@ -6,7 +6,10 @@
               el.innerHTML = '<div style="padding:14px;color:var(--text3);font-size:.82rem">No products yet. Add one →</div>';
               return;
             }
-            db.products.forEach(p => {
+            const q = ((document.getElementById('prod-list-search') || {}).value || '').trim().toLowerCase();
+            const list = q ? db.products.filter(p => [p.ref, p.barcode, p.name, p.category].some(v => String(v || '').toLowerCase().includes(q))) : db.products;
+            if (q && list.length === 0) { el.innerHTML = '<div style="padding:14px;color:var(--text3);font-size:.82rem">No match</div>'; return; }
+            list.forEach(p => {
               const div = document.createElement('div');
               div.className = 'product-list-item' + (editingProductRef === p.ref ? ' active' : '');
               const stockColor = parseInt(p.stock||0) === 0 ? '#ef4444' : parseInt(p.stock||0) < 5 ? '#f59e0b' : '#6ee7b7';
@@ -131,7 +134,21 @@ if (!data.ok) { alert('❌ Wrong password!'); return; }
             document.getElementById('form-mode-label').textContent = 'New Product';
             document.getElementById('delete-product-btn').style.display = 'none';
             editingProductRef = null;
-          }
+            if (document.getElementById('tab-products').classList.contains('active')) setTimeout(() => document.getElementById('f-ref').focus(), 0);
+          } 
+
+          // Enter key moves through the form: left → right, then down. Enter on Supplier saves.
+          const PF_ORDER = ['f-ref','f-barcode','f-name','f-category','f-stock','f-sellprice','f-buyprice','f-supplier'];
+          PF_ORDER.forEach((id, i) => {
+            document.getElementById(id).addEventListener('keydown', function(e) {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (i === PF_ORDER.length - 1) { saveProduct(); return; }
+              const next = document.getElementById(PF_ORDER[i + 1]);
+              next.focus();
+              if (next.tagName === 'INPUT' && next.select) next.select();
+            });
+          });
 
           // Auto-fill barcode from reference
           document.getElementById('f-ref').addEventListener('input', function() {
