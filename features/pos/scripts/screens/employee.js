@@ -293,17 +293,30 @@ function changeQty(i, delta) {
             const methodChips = [{ icon: '🧾', label: 'Total (' + sales.length + ')', amt: total, key: 'total' }, ...TC_SLOTS.map(m => ({ icon: m.icon, label: m.label, amt: byMethod[m.key], key: m.key }))].map(m => `<div style="border:1px solid var(--border2);border-radius:8px;padding:5px 14px;text-align:center;white-space:nowrap;opacity:${(m.amt || m.key === 'total') ? 1 : .35}"><div style="font-size:.68rem;color:var(--text3)">${m.icon} ${m.label}</div><div style="font-family:var(--mono);font-weight:700;font-size:.95rem;color:var(--accent2)">Rs. ${m.amt.toFixed(0)}</div></div>`).join('');
             const rows = sales.map(s => {
               const t = new Date(s.time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
-              const names = (s.items || []).map(i => i.name + ' x' + i.qty).join(', ');
+              const items = s.items || [];
+              const names = items.map(i => i.name).join(', ');
+              const changed = items.some(i => i.edited);
+              const detail = items.map(i => `<div style="display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:1px solid var(--border);font-size:.85rem"><span style="flex:1">${i.name}${i.edited ? `<div style="font-size:.7rem;color:#f59e0b;font-family:var(--mono)">✎ Original Rs. ${i.origPrice} → Given Rs. ${i.price}</div>` : ''}</span><span style="font-family:var(--mono);color:var(--text3);width:60px;text-align:center">x${i.qty}</span><span style="font-family:var(--mono);color:var(--accent2);width:90px;text-align:right">Rs. ${(i.qty * i.price).toFixed(0)}</span></div>`).join('');
               const cashInfo = (s.cashGiven != null && s.change != null)
-                ? `<div style="font-size:.72rem;color:var(--text3);margin-top:2px">Paid Rs. ${Number(s.cashGiven).toFixed(0)} · Change Rs. ${Number(s.change).toFixed(0)}</div>` : '';
-              return `<div style="padding:10px 0;border-bottom:1px solid var(--border)">
-                <div style="display:flex;justify-content:space-between;gap:10px">
+                ? `<div style="padding-top:8px;font-size:.78rem;color:var(--text3);font-family:var(--mono)">Customer paid Rs. ${Number(s.cashGiven).toFixed(0)} · Change Rs. ${Number(s.change).toFixed(0)}</div>` : '';
+              return `<div onclick="var d=this.querySelector('.rec-detail');d.style.display=d.style.display==='none'?'block':'none'" style="background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:12px 14px;margin-top:10px;cursor:pointer">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
                   <div style="min-width:0">
-                    <div style="font-family:var(--mono);font-size:.75rem;color:var(--text3)">#${String(s.id).padStart(4, '0')} · ${t} · ${s.payMethod || 'Cash'}</div>
-                    <div style="font-size:.82rem;margin-top:2px">${names}</div>
-                    ${cashInfo}
+                    <div style="font-family:var(--mono);font-size:.75rem;color:var(--text3)">#${String(s.id).padStart(4, '0')} · ${items.length} item${items.length === 1 ? '' : 's'} · ${s.payMethod || 'Cash'}${changed ? ' <span style="background:#f59e0b25;color:#f59e0b;border:1px solid #f59e0b60;border-radius:4px;padding:1px 6px;font-size:.68rem;font-weight:700">✎ PRICE CHANGED</span>' : ''}</div>
+                    <div style="font-size:.88rem;margin-top:3px">${names}</div>
                   </div>
-                  <div style="font-family:var(--mono);font-weight:700;color:var(--accent2);white-space:nowrap">Rs. ${(parseFloat(s.total) || 0).toFixed(0)}</div>
+                  <div style="text-align:right;white-space:nowrap">
+                    <div style="font-size:.75rem;color:var(--text3)">${t}</div>
+                    <div style="font-family:var(--mono);font-weight:700;color:var(--accent2)">Rs. ${(parseFloat(s.total) || 0).toFixed(0)}</div>
+                  </div>
+                </div>
+                <div class="rec-detail" style="display:none;margin-top:10px;padding:8px 10px;background:var(--bg2);border-radius:8px">
+                  ${detail}
+                  ${cashInfo}
+                  <div style="display:flex;justify-content:space-between;padding-top:8px;font-family:var(--mono);font-size:.85rem;font-weight:700">
+                    <span style="color:var(--text3)">TOTAL</span>
+                    <span style="color:var(--accent2)">Rs. ${(parseFloat(s.total) || 0).toFixed(0)}</span>
+                  </div>
                 </div>
               </div>`;
             }).join('');
