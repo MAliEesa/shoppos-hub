@@ -508,6 +508,18 @@ if (document.getElementById('sp-overlay')) return;
             return new Date(Date.now() + _serverTimeOffset);
           }
 
+          // Only matters for the first sale of a new shop day (after 3 AM): an Opening must exist first.
+          async function newDayOpeningOk() {
+            const start = new Date(recordsStartISO());
+            if (db.sales.some(s => new Date(s.time) > start)) return true;
+            try {
+              const snap = await fbdb.ref('/shopHours').orderByKey().limitToLast(1).once('value');
+              const v = snap.val();
+              const last = v ? v[Object.keys(v)[0]] : null;
+              return !!(last && last.opening && new Date(last.opening.time) > start);
+            } catch (e) { return true; }
+          }
+
           async function checkout() {
             if (checkoutInProgress) return;
             if (bill.length === 0) { showToast('⚠ Nothing in bill'); return; }
@@ -524,6 +536,13 @@ if (document.getElementById('sp-overlay')) return;
             checkoutInProgress = true;
             const checkoutBtn = document.getElementById('checkout-btn');
             if (checkoutBtn) checkoutBtn.disabled = true;
+
+            if (!(await newDayOpeningOk())) {
+              checkoutInProgress = false;
+              if (checkoutBtn) checkoutBtn.disabled = false;
+              showToast('⚠ Do Shop Hours → Opening first');
+              return;
+            }
 
             // Snapshot + clear the bill IMMEDIATELY, synchronously — before any await.
             // This is the fix: nothing can mutate `bill` in between anymore.

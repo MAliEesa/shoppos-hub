@@ -10,7 +10,8 @@
             }
             .inv-search:focus { border-color:var(--accent); }
             .inv-search::placeholder { color:var(--text3); }
-            .inv-table-wrap { flex:1; overflow-y:auto; padding-bottom:80px; }
+            .inv-table-wrap { flex:1; overflow-y:auto; padding-bottom:0; }
+            #inv-summary-row td { position:sticky; bottom:0; z-index:2; background:var(--bg3); box-shadow:0 -2px 0 var(--border2); }
             .inv-table { width:100%; border-collapse:collapse; }
             .inv-table thead th {
               padding:10px 14px; text-align:left; font-size:.72rem; font-weight:600;
