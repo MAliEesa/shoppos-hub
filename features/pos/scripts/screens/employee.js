@@ -231,11 +231,32 @@ function changeQty(i, delta) {
             return threeAm;
           }
 
-          function openRecords() {
-            if (document.getElementById('rec-overlay')) return;
+          let _recOpening = false;
+          function fetchTodaySales(start) {
+            const local = db.sales.filter(s => new Date(s.time) > start);
+            return new Promise(resolve => {
+              let done = false;
+              const finish = list => { if (done) return; done = true; resolve(list); };
+              setTimeout(() => finish(local), 6000);
+              fbdb.ref('/sales').orderByChild('time').startAt(start.toISOString()).once('value').then(snap => {
+                const m = {};
+                local.forEach(s => { m[s.id] = s; });
+                Object.values(snap.val() || {}).forEach(s => { m[s.id] = s; });
+                finish(Object.values(m));
+              }).catch(() => finish(local));
+            });
+          }
+          async function openRecords() {
+            if (document.getElementById('rec-overlay') || _recOpening) return;
+            _recOpening = true;
             const start = new Date(recordsStartISO());
-            const sales = db.sales.filter(s => new Date(s.time) > start).sort((a, b) => new Date(b.time) - new Date(a.time));
+            const fresh = await fetchTodaySales(start);
+            _recOpening = false;
+            const sales = fresh.filter(s => new Date(s.time) > start).sort((a, b) => new Date(b.time) - new Date(a.time));
             const total = sales.reduce((a, s) => a + (parseFloat(s.total) || 0), 0);
+            const byMethod = { cash: 0, card: 0, easypaisa: 0, jazzcash: 0, bank: 0 };
+            sales.forEach(s => { byMethod[tcSlotOf(s.payMethod)] += parseFloat(s.total) || 0; });
+            const methodChips = TC_SLOTS.map(m => `<span style="opacity:${byMethod[m.key] ? 1 : .35};white-space:nowrap">${m.icon} ${m.label} Rs. ${byMethod[m.key].toFixed(0)}</span>`).join(' · ');
             const rows = sales.map(s => {
               const t = new Date(s.time).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true, timeZone: 'Asia/Karachi' });
               const names = (s.items || []).map(i => i.name + ' x' + i.qty).join(', ');
@@ -261,7 +282,7 @@ function changeQty(i, delta) {
                 <div style="display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--border2)">
                   <div>
                     <div style="font-family:var(--mono);font-size:1rem;color:var(--accent2)">📋 Today's Sales</div>
-                    <div style="font-size:.78rem;color:var(--text3);margin-top:2px">${sales.length} sale${sales.length === 1 ? '' : 's'} · Rs. ${total.toFixed(0)}</div>
+                    <div style="font-size:.78rem;color:var(--text3);margin-top:2px">${sales.length} sale${sales.length === 1 ? '' : 's'} · Rs. ${total.toFixed(0)} · ${methodChips}</div>
                   </div>
                   <button class="btn btn-ghost" id="rec-close">✕ Close</button>
                 </div>
