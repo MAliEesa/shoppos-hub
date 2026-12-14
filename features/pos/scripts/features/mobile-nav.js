@@ -15,7 +15,8 @@
             const overlay = document.getElementById('catalog-overlay');
             catalog.classList.toggle('open');
             overlay.classList.toggle('open');
-            if (!catalog.classList.contains('open')) clearEmpPriceSearch();
+            if (!catalog.classList.contains('open')) { clearEmpPriceSearch(); focusCashOrBarcode(); }
+            else setTimeout(() => { const s = document.getElementById('emp-price-search'); if (s) s.focus(); }, 100);
           }
           function closeCatalog() {
             const overlay = document.getElementById('catalog-overlay');
@@ -24,6 +25,7 @@
             overlay.classList.remove('open');
             catalog.classList.remove('open');
             clearEmpPriceSearch();
+            focusCashOrBarcode();
           }
           function clearEmpPriceSearch() {
             const el = document.getElementById('emp-price-search');

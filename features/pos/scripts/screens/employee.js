@@ -157,6 +157,8 @@ document.getElementById('barcode-input').addEventListener('keydown', function(e)
           }
 
           function focusCashOrBarcode() {
+            const cat = document.getElementById('emp-catalog');
+            if (cat && cat.classList.contains('open')) { const s = document.getElementById('emp-price-search'); if (s) s.focus(); return; }
             if (window.innerWidth <= 768) return;
             const ci = document.getElementById('cash-input');
             const bar = document.getElementById('barcode-input');
