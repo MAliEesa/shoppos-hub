@@ -13,7 +13,7 @@
                 if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
                 if (tag === 'button') return;
                 if (e.target.closest('[style*="z-index:9999"]')) return;
-                document.getElementById('barcode-input').focus();
+                focusCashOrBarcode();
               });
             }
           }
@@ -128,10 +128,19 @@ document.getElementById('barcode-input').addEventListener('keydown', function(e)
 
             document.getElementById('total-items').textContent = totalQty;
             document.getElementById('total-amount').textContent = `Rs. ${totalAmt.toFixed(2)}`;
+            focusCashOrBarcode();
           }
 
+          function focusCashOrBarcode() {
+            if (window.innerWidth <= 768) return;
+            const ci = document.getElementById('cash-input');
+            const bar = document.getElementById('barcode-input');
+            if (bill.length > 0 && ci && !ci.disabled) ci.focus();
+            else if (bar) bar.focus();
+          } 
+
 function billPrice(b) { const p = parseFloat(b.price); return (b.price != null && !isNaN(p) && p >= 0) ? p : parseFloat(b.product.sellPrice); }
-function setBillPrice(i, val) { const v = parseFloat(val); if (bill[i] && !isNaN(v) && v >= 0) bill[i].price = v; renderBill(); calcChange(); if (window.innerWidth > 768) document.getElementById('barcode-input').focus(); }
+function setBillPrice(i, val) { const v = parseFloat(val); if (bill[i] && !isNaN(v) && v >= 0) bill[i].price = v; renderBill(); calcChange(); focusCashOrBarcode(); }
 function changeQty(i, delta) {
             bill[i].qty += delta;
             if (bill[i].qty <= 0) bill.splice(i, 1);
@@ -140,7 +149,7 @@ function changeQty(i, delta) {
           function removeFromBill(i) {
             bill.splice(i, 1);
             renderBill();
-            if (window.innerWidth > 768) document.getElementById('barcode-input').focus();
+            focusCashOrBarcode();
           } 
 
         function cashInputKeydown(e) {
