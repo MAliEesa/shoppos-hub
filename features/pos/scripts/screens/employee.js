@@ -51,14 +51,14 @@
             const all = document.createElement('button');
             all.className = 'cat-btn' + (selectedCatEmp === null ? ' active' : '');
             all.textContent = 'All';
-            all.onclick = () => { selectedCatEmp = null; renderEmpCategories(); };
+            all.onclick = () => { selectedCatEmp = null; renderEmpCategories(); focusCashOrBarcode(); };
             list.appendChild(all);
 
             db.categories.forEach(cat => {
               const btn = document.createElement('button');
               btn.className = 'cat-btn' + (selectedCatEmp === cat ? ' active' : '');
               btn.textContent = cat;
-              btn.onclick = () => { selectedCatEmp = cat; renderEmpCategories(); };
+              btn.onclick = () => { selectedCatEmp = cat; renderEmpCategories(); focusCashOrBarcode(); };
               list.appendChild(btn);
             });
             renderEmpProducts();

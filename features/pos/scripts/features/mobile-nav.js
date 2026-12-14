@@ -31,6 +31,7 @@
             const el = document.getElementById('emp-price-search');
             if (el) el.value = '';
             renderEmpProducts();
+            focusCashOrBarcode();
           }
 
           // Products list panel
