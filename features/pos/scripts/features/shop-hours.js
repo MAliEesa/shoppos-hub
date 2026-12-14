@@ -119,10 +119,6 @@
                   renderShopHours();
                 });
               } else {
-                if (!todayEntry || !todayEntry.opening) {
-                  showToast('⚠ No opening exists for today — open the shop first');
-                  return;
-                }
                 fbdb.ref('/shopHours/' + todayKey + '/closing').set({ time: now, timeStr, type: 'closing' }).then(() => {
                   showToast('🔴 Shop closed — ' + timeStr);
                   renderShopHours();

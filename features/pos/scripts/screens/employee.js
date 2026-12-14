@@ -1,8 +1,33 @@
           // ══════════════════════════════════════
           // EMPLOYEE SCREEN
           // ══════════════════════════════════════
+          let _closingWatch = false, _closingDone = false, _lastShopHourSnap = null;
+          function refreshClosingBtn() {
+            const btn = document.getElementById('closing-btn');
+            if (!btn) return;
+            let done = false;
+            if (_lastShopHourSnap) {
+              const last = _lastShopHourSnap[Object.keys(_lastShopHourSnap)[0]];
+              done = !!(last && last.closing && new Date(last.closing.time) > new Date(recordsStartISO()));
+            }
+            _closingDone = done;
+            btn.style.opacity = done ? '1' : '.4';
+            btn.style.cursor = done ? '' : 'not-allowed';
+          }
+          function watchClosingBtn() {
+            refreshClosingBtn();
+            if (_closingWatch) return;
+            _closingWatch = true;
+            fbdb.ref('/shopHours').orderByKey().limitToLast(1).on('value', snap => { _lastShopHourSnap = snap.val(); refreshClosingBtn(); });
+            setInterval(refreshClosingBtn, 60000);
+          }
+          function tryOpenTillClosing() {
+            if (!_closingDone) { showToast('⚠ First do Shop Hours → Closing'); return; }
+            openTillClosing();
+          }
           function initEmpScreen() {
             renderEmpCategories();
+            watchClosingBtn();
             if (window.innerWidth > 768) document.getElementById('barcode-input').focus();
             if (window.innerWidth > 768) {
               document.addEventListener('click', function(e) {
